@@ -1,0 +1,32 @@
+name: Test and Deploy
+
+on:
+  push:
+    branches: ["main"] # Trigger on every push to main
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+jobs:
+  # STEP 1: TESTING
+  test-logic:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check HTML Syntax
+        run: |
+          npm install -g htmlhint
+          htmlhint "index.html"
+
+  # STEP 2: DEPLOYING
+  deploy-logic:
+    needs: test-logic # ONLY runs if the test above passes!
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: '.'
+      - uses: actions/deploy-pages@v4
